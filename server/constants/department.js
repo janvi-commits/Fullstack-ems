@@ -1,0 +1,1 @@
+export const DEPARTMENTS = ["Engineering", "Human Resouces", "Marketing", "Sales", "Finance", "Operations", "IT Support", "Customer Success", "Product Management", "Design"];
