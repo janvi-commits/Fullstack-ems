@@ -3,6 +3,8 @@ import { dummyAttendanceData } from '../assets/assets'
 import CheckInButton from '../components/attendance/CheckInButton'
 import AttendanceStats from '../components/attendance/AttendanceStats'
 import AttendanceHistory from '../components/attendance/AttendanceHistory'
+import api from '../api/axios'
+import toast from 'react-hot-toast'
 
 const Attendance = () => {
   const [history, setHistory] = useState([])
@@ -10,28 +12,46 @@ const Attendance = () => {
   const [isDeleted, setIsDeleted] = useState(false)
 
   const fetchData = async() => {
-    setHistory(dummyAttendanceData)
-    setTimeout(()=>{
-      setLoading(false)
-    }, 1000)
+
+    try {
+      const res = await api.get('/attendance')
+      const json = res.data;
+      setHistory(json.history || []);
+        console.log("FULL RESPONSE:", json);
+console.log("HISTORY:", json.history);
+      if(json.employee?.isDeleted) setIsDeleted(true)
+    } catch (error) {
+      toast.error(error?.response?.data || error?.message)
+    }finally{
+      setLoading(false);  
+    }
+
   }
 
   useEffect(() => {
     fetchData();
-  }, [fetchData])
+  }, [])
 
   // if(loading) return <Loa/>
 
   const today = new Date()
   today.setHours(0,0,0,0)
   const todayRecord = history.find((r) => new Date(r.date).toDateString() === today.toDateString())
+
+  console.log("TODAY:", today.toDateString());
+
+history.forEach((r) => {
+  console.log("RECORD DATE:", new Date(r.date).toDateString());
+});
+
+console.log("TODAY RECORD:", todayRecord);
   return (
     <div className='animate-fade-in'>
       <div className="page-header">
         <h1 className="page-title">
           Attendance
         </h1>
-        <p className='page-subtitle'>Track your work hours and daily check-ins</p>
+        <p className='text-[15px] text-gray-500'>Track your work hours and daily check-ins</p>
       </div>
     
     {isDeleted ? (
@@ -41,7 +61,7 @@ const Attendance = () => {
         </p>
       </div>
     ) : (
-      <CheckInButton tqodayRecord={todayRecord} onAction={fetchData}/>
+      <CheckInButton todayRecord={todayRecord} onAction={fetchData}/>
     )}
      <AttendanceStats history={history}/>
     <AttendanceHistory history={history}/>

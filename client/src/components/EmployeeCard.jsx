@@ -1,11 +1,19 @@
 import { PencilIcon, Trash2Icon } from 'lucide-react'
 import React from 'react'
+import api from '../api/axios';
 
 const EmployeeCard = ({ employee, onDelete, onEdit }) => {
 
-    const handleDelete = () => {
+    const handleDelete = async () => {
         if (!confirm("Are you sure you want to delete this item?"))
             return;
+
+        try {
+            await api.delete(`/employees/${employee.id}`)
+            onDelete()
+        } catch (error) {
+            
+        }
     }
     return (
         <div className='group relative card card-hover overflow-hidden'>

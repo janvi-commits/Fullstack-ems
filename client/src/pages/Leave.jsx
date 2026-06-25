@@ -3,19 +3,32 @@ import { dummyLeaveData } from '../assets/assets'
 import LeaveHistory from '../components/leaves/LeaveHistory'
 import { PalmtreeIcon, ThermometerIcon, UmbrellaIcon, PlusIcon} from 'lucide-react'
 import ApplyLeaveModal from '../components/leaves/ApplyLeaveModal'
+import api from '../api/axios'
+import toast from 'react-hot-toast'
+import { useAuth } from '../../context/AuthContext'
 
 const Leave = () => {
+  const {user} = useAuth()
   const [leaves, setLeaves] = useState([])
   const [loading, setLoading] = useState()
   const [showModal, setShowModal] = useState(false)
   const [isDeleted, setIsDeleted] = useState(false)
-  const isAdmin = true;
+  const isAdmin = user?.role === "ADMIN";
 
   const fetchLeaves = async () => {
-    setLeaves(dummyLeaveData)
-    setTimeout(()=>{
-      setLoading(false);
-    }, 1000)
+    // setLeaves(dummyLeaveData)
+    // setTimeout(()=>{
+    //   setLoading(false);
+    // }, 1000)
+    try {
+      const res = await api.get('/leaves')
+      setLeaves(res.data.data || [])
+      if(res.data.employee?.isDeleted) setIsDeleted(true)
+    } catch (error) {
+      toast.error(error?.response?.data?.error || error.message) 
+    }finally{
+      setLoading(false)
+    }
   }
 
   useEffect(()=>{
@@ -38,8 +51,8 @@ fetchLeaves()
    <div className='animate-fade-in'>
       <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8'>
           <div>
-            <h1>Leave Management</h1>
-            <p>{isAdmin? 'Manage Leave Applications' : 'your leave history and request'}</p>
+            <h1 className='text-xl font-medium'>Leave Management</h1>
+            <p className='text-sm text-gray-500'>{isAdmin? 'Manage Leave Applications' : 'your leave history and request'}</p>
           </div>
 
           {!isAdmin && !isDeleted && (
@@ -71,6 +84,7 @@ fetchLeaves()
           <p className="text-sm text-slate-500">{s.label}</p>
           <p className="text-lg font-bold text-slate-900 tracking-tight">
             {s.value}{" "}
+            
             <span className="text-sm font-normal text-slate-400">
               taken
             </span>

@@ -22,15 +22,22 @@ app.use(express.json())
 app.use(multer().none())
 
 // Route
-
+app.use(
+  "/api/inngest",
+  serve({
+    client: inngest,
+    functions,
+  })
+);
 app.get("/", (req, res) => res.send("Server is running"))
 app.use("/api/auth", authRouter)
 app.use("/api/employees", employeeRouter)
 app.use("/api/profile", profileRouter)
 app.use("/api/attendance", attendanceRouter)
-app.use("/api/leave", leaveRouter)
+app.use("/api/leaves", leaveRouter)
 app.use("/api/payslip", payslipRouter)
 app.use("/api/dashboard", dashboardRoute)
+
 
 await connectDB();
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`))

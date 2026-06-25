@@ -21,9 +21,9 @@ const App = () => {
         <Route path = "/attendance" element={<Attendance/>}/>
         <Route path = "/leave" element={<Leave/>}/>
         <Route path = "/payslips" element={<Payslips/>}/>
-        <Route path="/print/payslips/:id" element={<PrintPayslip />} />
         <Route path = "/settings" element={<Settings/>}/>
          </Route>
+            <Route path="/print/payslips/:id" element={<PrintPayslip />} />
       </Routes>
    
     </>

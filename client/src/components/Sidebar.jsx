@@ -3,24 +3,28 @@ import React, { useActionState, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { dummyProfileData } from '../assets/assets'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
+import api from "../api/axios.js"
 
 const Sidebar = () => {
     const { pathname } = useLocation()
     const [userName, setUsername] = useState()
     const [mobileOpen, setMobileOpen] = useState(false)
 
+    const {user, loading, logout} = useAuth()
     useEffect(() => {
-        setUsername(dummyProfileData.firstName + " " + dummyProfileData.lastName
-        )
+      api.get("/profile").then(({data}) => {
+        if(data.firstName) setUsername(`${data.firstName} ${data.lastName}`.trim());
+      })
     }, [])
 
     useEffect(() => {
-        setMobileOpen(false)
+        setMobileOpen(false)        
     }, [pathname])
 
-    const role = "ADMIN"
+    const role = user?.role
 
-    const navItems = [
+    const navItems = [  
         { name: "Dashboard", href: '/dashboard', icon: LayoutGridIcon },
         role === 'ADMIN' ?
             { name: "Employees", href: '/employees', icon: UserIcon } :
@@ -29,8 +33,10 @@ const Sidebar = () => {
         { name: "Payslips", href: '/payslips', icon: DollarSignIcon },
         { name: "Settings", href: '/settings', icon: SettingsIcon },
     ]
+    
 
-    const handleLogout = () => {
+    const handleLogout = async() => {
+        await logout();
         window.location = '/login'
     }
     const sidebarContent = (            
@@ -38,13 +44,13 @@ const Sidebar = () => {
         <>
             {/* header */}
             <div className="px-0 pt-6 pb-5 border-b border-white/6 ">
-                <div className='flex items-center justify-center gap-5'>
-                    <div className='flex items-center gap-5'>
-                        <UserIcon className="text-white size-7" />
+                <div className='flex items-center ml-5'>
+                    <div className='flex justify-center flex-start gap-3 p-1'>
+                        <UserIcon className=" text-white size-8 p-1" />
                         <div>
-                            <p className='font-semibold text-[13px] text-white tracking-wide'>Employee MS</p>
-                            <p className='text-[11px] text-slate-500 font-medium'>
-                                Management Sys0em
+                            <p className='font-semibold text-[15px] text-white tracking-wide'>Employee MS</p>
+                            <p className='text-[13px] text-slate-500 font-medium'>
+                                Management System
                             </p>
                         </div>
 
@@ -155,3 +161,6 @@ const Sidebar = () => {
 }
 
 export default Sidebar
+
+
+// B+_6WSckp7V$Kpx

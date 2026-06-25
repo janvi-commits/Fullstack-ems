@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DEPARTMENTS } from '../assets/assets'
 import { Loader2Icon } from 'lucide-react'
+import toast from 'react-hot-toast'
+import api from '../api/axios'
 
 const EmployeeForm = ({initialData, OnSuccess, OnCancel}) => {
     const navigate = useNavigate()
@@ -9,6 +11,33 @@ const EmployeeForm = ({initialData, OnSuccess, OnCancel}) => {
     const isEditMode = !!initialData
     const handleSubmit = async (e) =>{
         e.preventDefault()
+        setLoading(true)
+
+        const formElement = e.target
+        const formData = new FormData(formElement)
+        const employeeData = Object.fromEntries(formData.entries())
+
+        //  Agar _id nahi mila, toh yeh automatic sirf id ko use kar lega!
+        try {
+            let response;
+            if(isEditMode) {
+                const employeeId = initialData.id || initialData._id;
+                console.log(initialData)
+                response = await api.put(`/employees/${employeeId}`, employeeData)
+                console.log("employeeId =", employeeId);
+                toast.success("Employee updated successfully")
+            }else{
+                response = await api.post('/employees', employeeData)
+                toast.success("Employee created successfully")
+            }
+            if(OnSuccess) OnSuccess(response.data)
+        } catch (error) {
+            console.error("Form submit error : ", error)
+            toast.error( error?.response?.data?.error || "Something went wrong")
+        }
+        finally{
+            setLoading(false)
+        }
     }
   return (
   <form onSubmit={handleSubmit} className='space y-6 max-w-3xl animate-fade-in'>
@@ -28,11 +57,15 @@ const EmployeeForm = ({initialData, OnSuccess, OnCancel}) => {
         </div>
          <div>
             <label className='block mb-2'>Join Date</label>
-            <input type="text" name="phone" required defaultValue={initialData?.joinDate? new Date(initialData.joinDate).toISOString().split("T")[0] : ""}/>
+            <input type="date" name="joinDate" required defaultValue={initialData?.joinDate? new Date(initialData.joinDate).toISOString().split("T")[0] : ""}/>
+        </div>
+        <div>
+            <label className='block mb-2'>Phone</label>
+            <input type="tel" name="phone" required defaultValue={initialData?.phone}/>
         </div>
          <div className='sm:col-span-2'>
             <label className='block mb-2'>Bio (optional)</label>
-            <textarea name="bio" required defaultValue={initialData?.bio} rows={3} className='resize-none' placeholder='Brief Description'/>
+            <textarea name="bio"  defaultValue={initialData?.bio} rows={3} className='resize-none' placeholder='Brief Description'/>
         </div>
     </div>
 </div>
@@ -48,7 +81,7 @@ const EmployeeForm = ({initialData, OnSuccess, OnCancel}) => {
         <select className='text-sm' name="department" defaultValue={initialData?.department || ""}>
             <option value="">Select Department</option>
             {DEPARTMENTS.map((department) => (
-                <option key={department.id} value={department}>{department}</option>
+                <option key={department} value={department}>{department}</option>
             ))}
         </select>
     </div>
@@ -71,7 +104,7 @@ const EmployeeForm = ({initialData, OnSuccess, OnCancel}) => {
     {isEditMode && (
           <div>
         <label className='block mb-2'>Status</label>
-        <select name="status" required defaultValue={initialData?.employmentStatus || 0}>
+        <select name="employmentStatus" required defaultValue={initialData?.employmentStatus || 0}>
             <option value="ACTIVE">Active</option>
             <option value="INACTIVE">InActive</option>
         </select>
@@ -88,7 +121,7 @@ const EmployeeForm = ({initialData, OnSuccess, OnCancel}) => {
     <div className='grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm text-slate-700'>
         <div className='sm:col-span-2'>
             <label className='block mb-2'>Work email</label>
-            <input type="text" name="firstName" required defaultValue={initialData?.email}/>
+            <input type="text" name="email" required defaultValue={initialData?.email}/>
         </div>
         {!isEditMode && (
  <div>
@@ -100,7 +133,7 @@ const EmployeeForm = ({initialData, OnSuccess, OnCancel}) => {
                 {isEditMode && (
  <div>
             <label className='block mb-2'>Change password</label>
-            <input type="password" name="password" placeholder='Leave blank to keep current' required/>
+            <input type="password" name="password" placeholder='Leave blank to keep current'/>
         </div>
         )}
          <div>

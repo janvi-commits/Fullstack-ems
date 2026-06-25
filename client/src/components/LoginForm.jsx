@@ -1,6 +1,8 @@
 import { ShieldCheck, EyeClosed, EyeIcon, EyeOff, EyeOffIcon, MessageCircle, UsersIcon, Loader2Icon } from 'lucide-react';
 import React, { useState } from 'react'
-
+import { useAuth } from '../../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 const LoginForm = () => {
 
@@ -8,10 +10,19 @@ const LoginForm = () => {
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
+    const {login} = useAuth()
+    const navigate = useNavigate()
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-    }
+        setLoading(true)
+        try {
+            await login (email, password)
+            navigate("/dashboard")
+        } catch (error) {   
+            toast.error(error.response?.data.error || error.message || "Login failed    ")
+        }
+    }   
     return (
         <>
             <div className='flex justify-center items-center m-auto'>

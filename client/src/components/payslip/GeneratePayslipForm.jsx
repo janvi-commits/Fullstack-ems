@@ -1,6 +1,8 @@
 import { Loader, Loader2, Plus, XIcon } from 'lucide-react'
 import React, { useState } from 'react'
 import { months } from '../../assets/assets'
+import api from '../../api/axios'
+import toast from 'react-hot-toast'
 
 const GeneratePayslipForm = ({ employee, onSuccess }) => {
   const [open, setOpen] = useState(false)
@@ -12,7 +14,7 @@ const GeneratePayslipForm = ({ employee, onSuccess }) => {
         onClick={() => setOpen(true)}
         className='btn-primary flex items-center gap-2'
       >
-        <Plus className='w-3 h-3' />
+        <Plus className='w-3.5 h-3.5' />
         Generate Slip
       </button>
     )
@@ -20,6 +22,19 @@ const GeneratePayslipForm = ({ employee, onSuccess }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    setLoading(true);
+    const formData = new FormData(e.target)
+    const data = Object.fromEntries(formData.entries())
+    try {
+      await api.post('/payslip', data)
+      setOpen(false)
+      onSuccess()
+      toast.success("Payslip created successfully");
+    } catch (error) {
+      toast.error(error?.response?.data?.error || error.message);
+    }finally{
+      setLoading(false)
+    }
   }
 
   return (
@@ -49,7 +64,7 @@ const GeneratePayslipForm = ({ employee, onSuccess }) => {
 
               <select name="employeeId" className='w-full border p-2 rounded'>
                 {employee.map((e) => (
-                  <option key={e.id} value={e.id}>
+                  <option key={e._id} value={e.id}>
                     {e.firstName} {e.lastName} ({e.position})
                   </option>
                 ))}
@@ -63,7 +78,7 @@ const GeneratePayslipForm = ({ employee, onSuccess }) => {
 
                 <select name="month" className='w-full border p-2 rounded'>
                 {months.map((m) =>{
-                      return <option value={m}>{m}</option>
+                      return <option key={m}>{m}</option>
                  })}
                 </select>
               </div>
@@ -81,13 +96,14 @@ const GeneratePayslipForm = ({ employee, onSuccess }) => {
                 <input type="number" name="basicSalary" required placeholder='5000' />
               </div>
 
-              {/* allowance and deductions */}
+              {/* allowances and deductions */}
                  <div className='grid grid-cols-2'>
                 <div>
                 <label className='block text-sm font-medium text-slate-700 mb-2'>Allowance</label>
 
-                <input type="number" name="allowance" defaultValue="0" required placeholder='5000' />
+                <input type="number" name="allowances" defaultValue="0" required placeholder='5000' />
               </div>
+
 
                <div>
                 <label className='block text-sm font-medium text-slate-700 mb-2'>Deductions</label>
@@ -95,18 +111,25 @@ const GeneratePayslipForm = ({ employee, onSuccess }) => {
                 <input type="number" name="deductions" required defaultValue = "0" placeholder='5000' />
               </div>
             </div>
+                 </div>
               {/* buttons */}
-              <div className="flex justify-end gap-3 pt-2">
+              <div className='flex items-center justify-end gap-3'>
+ <div>
                 <button onClick={()=> setOpen(false)} type="button" className='btn-secondary'>
                    Cancel
                 </button>
-
-                <button onClick={()=>setOpen(false)} disabled={loading} type="submit" className='btn-primary flex items-center'>
+                 </div>
+<div>
+<button disabled={loading} type="submit" className='btn-primary flex items-center'>
                     {loading && <Loader2 className='w-3 h-3 mr-2 animate-spin'/>}
                     Generate
                 </button>
+</div>
+                
+             
               </div>
-                 </div>
+             
+            
 
           </form>
         </div>

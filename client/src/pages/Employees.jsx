@@ -1,32 +1,43 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { dummyEmployeeData, DEPARTMENTS } from '../assets/assets'
 import { Plus, Search, X } from 'lucide-react';
 import EmployeeCard from '../components/EmployeeCard';
 import EmployeeForm from '../components/EmployeeForm';
+import api from '../api/axios';
 
 
 const Employees = () => {
 
-  const [employee, setEmployees] = useState([])
+  const [employees, setEmployees] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
   const [selectDept, setSelectDept] = useState("")
   const [editEmployee, setEditEmployee] = useState()
   const [showModal, setShowModal] = useState()
 
-  const fetchEmployees = (async () => {
-    setEmployees(dummyEmployeeData.filter((emp) => (selectDept ? emp.department === selectDept : emp)))
-   setTimeout(()=>{
+  const fetchEmployees = useCallback(async () => {
+  //   setEmployees(dummyEmployeeData.filter((emp) => (selectDept ? emp.department === selectDept : emp)))
+  //  setTimeout(()=>{
+  //   setLoading(false)
+  //  }, 1000)
+
+  try {
+    const url = selectDept ? `employees?department=${selectDept}` : "/employees"
+    const res = await api.get(url)
+    setEmployees(res.data)
+  } catch (error) {
+    console.error("Failed to fetch employees")
+  } finally{
     setLoading(false)
-   }, 1000)
-  })
+  }
+  }, [selectDept])
 
   useEffect(() => {
     fetchEmployees();
   }, [fetchEmployees])
 
   
-   const filteredEmp = employee.filter((emp) => (`${emp.firstName} ${emp.lastName} ${emp.position}`.toLowerCase().includes(search.toLowerCase())))
+   const filteredEmp = employees.filter((emp) => (`${emp.firstName} ${emp.lastName} ${emp.position}`.toLowerCase().includes(search.toLowerCase())))
   return (
     <>
       <div className='animate-fade-in'>
@@ -37,8 +48,8 @@ const Employees = () => {
             <p className='page-subtitle'>Manage your team members</p>
           </div>
 
-          <button onClick={() => setShowModal(true)} className='p-3 text-white text-xs bg-indigo-500 flex items-center gap-1 rounded-md'>
-            <Plus size={14} /> Add Employee
+          <button onClick={() => setShowModal(true)} className='p-3 text-white text-sm bg-indigo-500 flex items-center gap-1 rounded-md'>
+            <Plus size={15} /> Add Employee
           </button>
         </div>
         {/* serach bar */}

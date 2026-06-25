@@ -29,7 +29,7 @@ export const updateProfile = async (req, res) => {
         if(employee.isDeleted){
             return res.status(403).json({error : "Your account is deactivated you can't upate your profile"})
         }
-        await Employee.findByIdAndUpdate(employee_.id, {bio : req.body.bio})
+        await Employee.findByIdAndUpdate(employee._id, {bio : req.body.bio})
             return res.json({success : true})
 
     } catch (error) {

@@ -6,6 +6,6 @@ const payslipRouter = Router();
 
 payslipRouter.get("/", protect, getPayslips)
 payslipRouter.post("/", protect, protectAdmin, createPayslip)
-payslipRouter.patch("/:id", protect , getPayslipById)
+payslipRouter.get("/:id", protect , getPayslipById)
 
 export default payslipRouter

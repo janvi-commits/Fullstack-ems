@@ -1,14 +1,46 @@
-import mongoose from 'mongoose'
+import mongoose from "mongoose";
 
 const payslipSchema = new mongoose.Schema({
-    employeeId : {type : mongoose.Schema.Types.ObjectId, ref:"Employee", required:true },
-    month : {type: Date, required:true},
-    year : {type: Date, required:true},
-    basicSalary : {type: Date, required:true},
-    allowance : {type: String, required:true},
-    deductions : {type: String, enum : ["PENDING", "APPROVED", "REJECTED"], default:"PENDING"}
-}, {timestamps : true})
+    employeeId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Employee",
+        required: true
+    },
 
-const payslip = mongoose.model.payslipSchema || mongoose.model("paySlipSchema", payslipSchema)
+    month: {
+        type: String,
+        required: true
+    },
 
-export default payslip;
+    year: {
+        type: Number,
+        required: true
+    },
+
+    basicSalary: {
+        type: Number,
+        required: true
+    },
+
+    allowances: {
+        type: Number,
+        default: 0
+    },
+
+    deductions: {
+        type: Number,
+        default: 0
+    },
+
+    netSalary: {
+        type: Number,
+        required: true
+    }
+
+}, { timestamps: true });
+
+const Payslip =
+    mongoose.models.Payslip ||
+    mongoose.model("Payslip", payslipSchema);
+
+export default Payslip;

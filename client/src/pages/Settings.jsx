@@ -3,18 +3,25 @@ import { dummyProfileData } from '../assets/assets'
 import { Lock } from 'lucide-react'
 import ProfileForm from '../components/profile/ProfileForm'
 import ChangePasswordModal from '../components/profile/ChangePasswordModal'
+import { useAuth } from '../../context/AuthContext'
+import api from '../api/axios'
+import toast from 'react-hot-toast'
 
 const Settings = () => {
-
+ const {user} = useAuth();
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [showPasswordModal, setShowPasswordModal] = useState(false)
 
+ 
   const fetchProfile = async() => {
-    setProfile(dummyProfileData)
-    setTimeout(()=>{
-      setLoading(false);
-    }, 1000)
+   try {
+    const res = await api.get('/profile')
+    // console.log (res.data);
+    setProfile(res.data)
+   } catch (error) {
+    toast.error(error?.response?.data?.error || error.message);
+   }
   }
 
   useEffect(() => {
@@ -24,8 +31,8 @@ const Settings = () => {
    <>
 <div className='animate-fade-in'>
 <div className="page-header">
-  <h1 className='page-title'>Setting</h1>
-  <p className="page-subtitle">Manage and account and prefrences</p>
+  <h1 className='page-title'>Settings</h1>
+  <p className="text-[15px] text-gray-500">Manage and account and prefrences</p>
 </div>
 
 

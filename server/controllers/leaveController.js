@@ -1,11 +1,16 @@
+import { inngest } from "../inngest/index.js";
 import Employee from "../models/Employee.js";
 import leaveApplication from "../models/LeaveApplication.js";
 
 
 export const createLeave = async (req, res) => {
-    const session = req.session;
+
+try {
+     const session = req.session;
+         console.log("SESSION:", session);
+console.log("BODY:", req.body);
     const employee = await Employee.findOne({
-        useId : session.useId
+        userId : session.userId
     })
     if(!employee) return res.status(404).json({error : "Employee not found"});
     
@@ -17,7 +22,7 @@ export const createLeave = async (req, res) => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    if (new Date(startDate <= today) || new Date(endDate <= today)){
+    if (new Date(startDate) <= today || new Date(endDate) <= today){
         return res.status(400).json({error : "Leave dates must be in future"})
     }
         if (new Date(endDate) < new Date(startDate)){
@@ -38,7 +43,14 @@ export const createLeave = async (req, res) => {
     })
     return res.json({success:true, data:leave})
 }
-
+catch (error) {
+      console.error("CREATE LEAVE ERROR:", error);
+      return res.status(500).json({
+          error: error.message
+      });
+}
+  
+}
 export const getLeaves = async (req, res) => {
         try {
             const session = req.session;
@@ -57,9 +69,11 @@ export const getLeaves = async (req, res) => {
                 }).lean()
                 if(!employee) return res.status(404).json({error : "Employee not found"});
 
-                const leaves = await Leave.find({
-                    employeeId : employee_.id
-                }).sort({createdAt : -1})
+                const leaves = await leaveApplication.find({
+                    employeeId : employee._id
+                })
+                .sort({createdAt : -1})
+                .lean();
 
                 return res.json({
                     data : leaves,
@@ -67,14 +81,18 @@ export const getLeaves = async (req, res) => {
             }
           
         } catch (error) {
-            
-        }   
+  console.error("GET LEAVES ERROR:", error);
+
+  return res.status(500).json({
+    error: "Failed to fetch leaves"
+  });
+}
 }
 
 export const updateLeaveStatus = async(req, res) => {
     try {
        const {id} = req.params;
-       const {status} = req.status;
+       const {status} = req.body;
 
     //    Allowed status
     const allowedStatus = [

@@ -9,7 +9,7 @@ const EmployeeDashboard = ({data}) => {
             icon:CalendarIcon,
             value:data.currentMonthAttendance,
             title:"Days Present",
-            subtitile:"This month",
+            subtitle:"This month",
 
         },
         {
@@ -33,7 +33,7 @@ const EmployeeDashboard = ({data}) => {
         <h1 className='page-title'>
             Welcome, {emp?.firstName}
         </h1>
-        <p className='page-subtitle'>{emp?.position} - {emp?.department}</p>
+        <p className='text-[15px] text-gray-500'>{emp?.position} - {emp?.department}</p>
       </div>
     </div>
 
@@ -41,7 +41,7 @@ const EmployeeDashboard = ({data}) => {
         {cards.map((card, index)=>(
           <div
   key={index}
-  className="card card-hover p-5 sm:p-6 relative overflow-hidden group flex items-center justify-between"
+  className="card card-hover p-2 sm:p-6 relative overflow-hidden group flex items-center justify-between"
 >
   {/* left bar */}
   <div className="absolute left-0 top-0 bottom-0 w-1 rounded-r-full bg-slate-500/70 group-hover:bg-indigo-900" />
@@ -52,13 +52,13 @@ const EmployeeDashboard = ({data}) => {
       {card.title}
     </p>
 
-    <p className="text-2xl font-bold text-slate-900 mt-1">
+    <p className="text-xl font-bold text-slate-900 mt-1">
       {card.value}
     </p>
   </div>
 
   {/* icon */}
-  <card.icon className="w-6 h-6 text-slate-500" />
+  <card.icon className="w-5 h-5 text-slate-500" />
 </div>
         ))}
     </div>

@@ -2,26 +2,35 @@ import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { dummyPayslipData } from '../assets/assets';
 import { format } from 'date-fns'
+import api from '../api/axios';
 
 const PrintPayslip = () => {
     const {id} = useParams();
     const[paySlip, setPayslip] = useState(null)
     const[loading, setLoading] = useState(true)
 
-    useEffect(()=>{
-        setPayslip(dummyPayslipData.find((slip) => slip._id === id))
-        setTimeout(()=>{
-            setLoading(false)
-        },1000)
-    }, [])
+   useEffect(() => {
+  console.log("ID FROM URL:", id);
+
+  api.get(`/payslip/${id}`)
+    .then((res) => {
+      console.log("PAYSLIP RESPONSE:", res.data);
+      setPayslip(res.data);
+    })
+    .catch((err) => {
+      console.log("ERROR:", err.response?.data || err);
+    })
+    .finally(() => setLoading(false));
+}, [id]);
 
     if(!paySlip) return <p className='text-center py-12 text-slate-400'>Payslip not found.</p>
   return (
     <div className='max-w-2xl mx-auto p-8 bg-white animate-fade-in'>
       <div className='text-center border-b border-slate-200 pb-6 mb-8'>
         <h1 className='text-xl font-bold text-slate-900 tracking-tight'>PAYSLIP</h1>
-        <p className='text-slate-500 text-xs mt-1'>{format(new Date(paySlip.year, paySlip.month - 1 ), "MMMM yyyy")}</p>
-      </div>
+<p className='text-slate-500 text-xs mt-1'>
+  {paySlip.month} {paySlip.year}
+</p>      </div>
 
       <div className="grid grid-cols-2 gap-6 mb-8">
         <div>
@@ -41,8 +50,9 @@ const PrintPayslip = () => {
 
          <div>
             <p className='text-xs text-slate-400 uppercase tracking-wider mb-1'>Period</p>
-            <p className='font-semibold text-slate-700 text-sm'>{format(new Date(paySlip.year, paySlip.month - 1 ), "MMMM yyyy")}</p>
-        </div>
+<p className='font-semibold text-slate-700 text-sm'>
+  {paySlip.month} {paySlip.year}
+</p>        </div>
 
        
       </div>

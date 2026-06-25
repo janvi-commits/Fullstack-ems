@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
 import { FileText, X, CalendarDays, FileTextIcon, Loader2Icon, Send } from 'lucide-react'
+import api from '../../api/axios';
+import toast from 'react-hot-toast';
 
 const ApplyLeaveModal = ({ open, onClose, onSuccess }) => {
 
@@ -10,8 +12,22 @@ tomorrow.setDate(tomorrow.getDate() + 1);
 
 const minDate = tomorrow.toISOString().split('T')[0];
 
-    const handleSubmit = async () => {
+    const handleSubmit = async (e) => {
         e.preventDefault()
+        setLoading(true)
+        const formData = new FormData(e.target)
+        const data = Object.fromEntries(formData.entries())
+
+        try {
+            await api.post('/leaves', data);
+            onSuccess()
+            onClose()
+            toast.success("Leave created successfully")
+        } catch (error) {
+         toast.error(error.response?.data?.error || error?.message)   
+        }finally{
+            setLoading(false)
+        }
     }
     if (!open) return null;
     return (
@@ -41,7 +57,7 @@ const minDate = tomorrow.toISOString().split('T')[0];
                             <select name="type">
                                 <option value="SICK">Sick Leave</option>
                                 <option value="CASUAL">Casual Leave</option>
-                                <option value="ANNAUL">Annual Leave</option>
+                                <option value="ANNUAL">Annual Leave</option>
                             </select>
                         </div>
 
@@ -79,7 +95,7 @@ const minDate = tomorrow.toISOString().split('T')[0];
                                 Cancel
                             </button>
 
-                            <button onClick={onClose} disabled={loading} className='flex-1 flex justify-center gap-3 items-center btn-primary'>
+                            <button disabled={loading} type="submit" className='flex-1 flex justify-center gap-3 items-center btn-primary'>
                                 {loading ? <Loader2Icon className='w-3 h-3 animate-spin'/> : <Send className='w-3.5 h-3.5' />}
                                 {loading ? "Submiting" : "Submit"}
                             </button>
