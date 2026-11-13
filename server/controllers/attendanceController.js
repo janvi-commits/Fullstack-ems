@@ -1,6 +1,6 @@
 import Attendance from "../models/Attendance.js"
 import Employee from "../models/Employee.js"
-import { inngest } from "../inngest/index.js" 
+
 
 export const clockInOut = async (req, res) => {
     try {
@@ -74,7 +74,7 @@ export const clockInOut = async (req, res) => {
 // ... aapka getAttendance controller bilkul same rahega usme koi dikkat nahi hai.
 export const getAttendance = async (req, res) => {
     try {
-        console.log("🟢 Reach successfully in attendance controller!");
+        console.log("Reach successfully in attendance controller!");
         
         // 1. Ekdum safe tarike se ID nikalne ka jugaad (chahe id ho, _id ho, user ho ya session)
 const currentUserId = req.user?.userId || req.session?.userId || req.user?.id || req.user?._id;
@@ -91,7 +91,7 @@ const currentUserId = req.user?.userId || req.session?.userId || req.user?.id ||
 
         const limit = parseInt(req.query.limit) || 30;
 
-        // 🟢 FIXED: Yahan 'await' jod diya hai! Ab query sahi se data laayegi
+        //FIXED: Yahan 'await' jod diya hai! Ab query sahi se data laayegi
         const history = await Attendance.find({
             employeeId: employee._id
         })

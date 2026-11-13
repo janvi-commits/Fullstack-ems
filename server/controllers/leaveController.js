@@ -1,11 +1,13 @@
-import { inngest } from "../inngest/index.js";
 import Employee from "../models/Employee.js";
 import leaveApplication from "../models/LeaveApplication.js";
+import User from "../models/User.js";
+import Notification from "../models/Notification.js";
 
 
 export const createLeave = async (req, res) => {
 
 try {
+    
      const session = req.session;
          console.log("SESSION:", session);
 console.log("BODY:", req.body);
@@ -37,18 +39,45 @@ console.log("BODY:", req.body);
         reason,
         status : "PENDING"
     })
-    await inngest.send({
-        name : "leave/pending",
-        data : {leaveApplicationId : leave._id}
-    })
-    return res.json({success:true, data:leave})
-}
+    // Find all Admin users
+const admins = await User.find({ role: "ADMIN" }).select("_id");
+
+// Prepare notifications
+const notifications = [];
+
+// Notification for Admin
+admins.forEach((admin) => {
+    notifications.push({
+        recipient: admin._id,
+        sender: employee.userId,
+        title: "New Leave Application",
+        message: `${employee.firstName} ${employee.lastName} has submitted a new leave application.`,
+        type: "LEAVE_APPLICATION",
+        relatedId: leave._id
+    });
+});
+
+// Notification for Employee
+notifications.push({
+    recipient: employee.userId,
+    sender: employee.userId,
+    title: "Leave Submitted Successfully",
+    message: "Your leave application has been submitted and is pending approval.",
+    type: "LEAVE_APPLICATION",
+    relatedId: leave._id
+});
+
+// Save notifications
+await Notification.insertMany(notifications);
+   return res.json({success:true, data:leave})
+ }
 catch (error) {
       console.error("CREATE LEAVE ERROR:", error);
       return res.status(500).json({
           error: error.message
       });
 }
+
   
 }
 export const getLeaves = async (req, res) => {
@@ -89,43 +118,49 @@ export const getLeaves = async (req, res) => {
 }
 }
 
-export const updateLeaveStatus = async(req, res) => {
+
+export const updateLeaveStatus = async (req, res) => {
     try {
-       const {id} = req.params;
-       const {status} = req.body;
+        const { id } = req.params;
+        const { status } = req.body;
 
-    //    Allowed status
-    const allowedStatus = [
-        "APPROVED",
-        "REJECTED"
-    ]
+        const allowedStatus = ["APPROVED", "REJECTED"];
 
-    if(!allowedStatus.includes(status)){
-         return res.status(400).json({
-        error: "Invalid status"
-      });
-    }
+        if (!allowedStatus.includes(status)) {
+            return res.status(400).json({
+                error: "Invalid status"
+            });
+        }
 
-    // find leave request 
-    const leave = await leaveApplication.findById(id);
-    if(!leave) {
-          return res.status(404).json({
-        error: "Leave request not found"
-      });
-    }
+        // Only update if the leave is still pending
+        const leave = await leaveApplication.findOneAndUpdate(
+            {
+                _id: id,
+                status: "PENDING"
+            },
+            {
+                $set: { status }
+            },
+            { new: true }
+        );
 
-    // update status 
-    leave.status = status;
-    await leave.save();
+        if (!leave) {
+            return res.status(404).json({
+                error: "Leave request not found or already processed"
+            });
+        }
 
-     return res.status(200).json({
-      success: true,
-      message: `Leave ${status.toLowerCase()} successfully`,
-      data: leave
-    });
+        return res.status(200).json({
+            success: true,
+            message: `Leave ${status.toLowerCase()} successfully`,
+            data: leave
+        });
+
     } catch (error) {
-         return res.status(500).json({
-      error: "Failed to update leave status"
-    }); 
+        console.error("UPDATE LEAVE STATUS ERROR:", error);
+
+        return res.status(500).json({
+            error: "Failed to update leave status"
+        });
     }
-}
+};

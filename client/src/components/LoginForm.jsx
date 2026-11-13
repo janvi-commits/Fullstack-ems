@@ -25,7 +25,7 @@ const LoginForm = () => {
     }   
     return (
         <>
-            <div className='flex justify-center items-center m-auto'>
+            <div className='flex justify-center items-center m-auto flex-col'>
 
                 <form onSubmit={handleSubmit}>
                     <div className="p-10">
@@ -57,10 +57,41 @@ const LoginForm = () => {
 <br />
                     </div>
 
-                    <button disabled={loading}  type="submit"  className="bg-indigo-950 px-41 py-2 text-white">{loading && <Loader2Icon className='animate-spin h-4 w-4 mr-2'/>}Sign in </button>
+                    <button disabled={loading}  type="submit"  className="bg-indigo-950 px-41 py-2 text-white">{loading ? (
+        <span className="inline-flex items-center gap-1">
+            Please wait
+            <span className="animate-bounce">•</span>
+            <span className="animate-bounce [animation-delay:150ms]">•</span>
+            <span className="animate-bounce [animation-delay:300ms]">•</span>
+        </span>
+    ) : (
+        'Sign in'
+    )} </button>
 
                 </form>
+
+                <div className="mt-6 p-4 bg-indigo-50 border border-indigo-200 rounded-xl">
+    <div className="flex items-center gap-2 mb-3">
+        <ShieldCheck size={16} className="text-indigo-700" />
+        <h3 className="font-semibold text-indigo-950 text-sm">
+            Demo Login Credentials
+        </h3>
+    </div>
+
+    <div className="text-[13px] text-slate-700 space-y-2 border-indigo-900">
+        <p>
+            <span className="font-medium">Email:</span>{" "}
+            admin123@gmail.com
+        </p>
+
+        <p>
+            <span className="font-medium">Password:</span>{" "}
+            admin123
+        </p>
+    </div>
+</div>
             </div>
+
 
         </>
     )

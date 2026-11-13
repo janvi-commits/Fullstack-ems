@@ -10,8 +10,8 @@ import attendanceRouter from "./routes/attendanceRoute.js";
 import leaveRouter from "./routes/leaveRoute.js";
 import payslipRouter from "./routes/payslipRoutes.js";
 import dashboardRoute from "./routes/dashboardRoutes.js";
-import { serve } from "inngest/express";
-import { inngest, functions } from "./inngest/index.js"
+import automationRouter from "./routes/automationRoute.js";
+import notificationRouter from "./routes/notificationRoute.js";
 
 const app = express()
 const PORT = process.env.PORT || 4000;
@@ -20,15 +20,6 @@ const PORT = process.env.PORT || 4000;
 app.use(cors())
 app.use(express.json())
 app.use(multer().none())
-
-// Route
-app.use(
-  "/api/inngest",
-  serve({
-    client: inngest,
-    functions,
-  })
-);
 app.get("/", (req, res) => res.send("Server is running"))
 app.use("/api/auth", authRouter)
 app.use("/api/employees", employeeRouter)
@@ -37,6 +28,8 @@ app.use("/api/attendance", attendanceRouter)
 app.use("/api/leaves", leaveRouter)
 app.use("/api/payslip", payslipRouter)
 app.use("/api/dashboard", dashboardRoute)
+app.use("/api/automation", automationRouter);
+app.use("/api/notifications", notificationRouter);
 
 
 await connectDB();

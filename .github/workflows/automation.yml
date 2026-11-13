@@ -1,0 +1,29 @@
+
+name: EMS Automation
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+
+  workflow_dispatch:
+
+jobs:
+  automation:
+    runs-on: ubuntu-latest
+
+    env:
+      BACKEND_URL: ${{ secrets.BACKEND_URL }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+
+    steps:
+      - name: Auto Checkout
+        run: |
+          curl --fail-with-body -X POST \
+            "$BACKEND_URL/api/automation/auto-checkout" \
+            -H "Authorization: Bearer $CRON_SECRET"
+
+      - name: Leave Reminders
+        run: |
+          curl --fail-with-body -X POST \
+            "$BACKEND_URL/api/automation/leave-reminders" \
+            -H "Authorization: Bearer $CRON_SECRET"

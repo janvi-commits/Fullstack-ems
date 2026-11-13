@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import { dummyAttendanceData } from '../assets/assets'
 import CheckInButton from '../components/attendance/CheckInButton'
 import AttendanceStats from '../components/attendance/AttendanceStats'
 import AttendanceHistory from '../components/attendance/AttendanceHistory'
@@ -28,9 +27,15 @@ console.log("HISTORY:", json.history);
 
   }
 
-  useEffect(() => {
+useEffect(() => {
+  fetchData();
+
+  const interval = setInterval(() => {
     fetchData();
-  }, [])
+  }, 60 * 1000); // Every 1 minute
+
+  return () => clearInterval(interval);
+}, []);
 
   // if(loading) return <Loa/>
 
