@@ -18,12 +18,11 @@ jobs:
     steps:
       - name: Auto Checkout
         run: |
-          curl --fail-with-body -X POST \
+          curl -sS -D headers.txt -o response.txt \
+            -w "\nHTTP_STATUS: %{http_code}\nREDIRECT_URL: %{redirect_url}\n" \
+            -X POST \
             "$BACKEND_URL/api/automation/auto-checkout" \
             -H "Authorization: Bearer $CRON_SECRET"
 
-      - name: Leave Reminders
-        run: |
-          curl --fail-with-body -X POST \
-            "$BACKEND_URL/api/automation/leave-reminders" \
-            -H "Authorization: Bearer $CRON_SECRET"
+          cat headers.txt
+          cat response.txt
